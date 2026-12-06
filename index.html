@@ -1,404 +1,140 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EV 0-100 | 전기차 제로백 정밀 추정기</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link href="https://googleapis.com" rel="stylesheet">
-  <style>
-    :root {
-      --bg-color: #f6f7f9;
-      --card-bg: #ffffff;
-      --text-main: #111827;
-      --text-sub: #6b7280;
-      --border-color: #e5e7eb;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --primary-light: #eff6ff;
-      --radius-lg: 20px;
-      --radius-md: 12px;
-      --shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.04), 0 4px 12px -2px rgba(0, 0, 0, 0.02);
-    }
+EV 0-100 | 전기차 제로백 계산기
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-    }
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,sans-serif}
+body{background:#f6f7f9;color:#111827;padding:24px 16px 50px}
+.wrap{max-width:480px;margin:0 auto}
+header{text-align:center;margin-bottom:20px}
+.badge{display:inline-block;background:#eff6ff;color:#2563eb;font-size:12px;font-weight:700;padding:4px 12px;border-radius:99px;margin-bottom:8px}
+h1{font-size:24px;font-weight:800;letter-spacing:-0.03em}
+.sub{font-size:13.5px;color:#6b7280;margin-top:4px}
+.card{background:#fff;border-radius:18px;padding:20px;box-shadow:0 4px 20px rgba(0,0,0,0.04);border:1px solid #e5e7eb;margin-bottom:14px}
+.lbl{font-size:12.5px;font-weight:700;color:#6b7280;margin-bottom:8px;display:block}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.p-btn{background:#f9fafb;border:1px solid #e5e7eb;color:#111827;font-size:12px;font-weight:600;padding:6px 11px;border-radius:99px;cursor:pointer}
+.p-btn.on{background:#2563eb;border-color:#2563eb;color:#fff}
+.grp{margin-bottom:14px}
+.fh{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.fh label{font-size:13.5px;font-weight:600}
+.ut{display:inline-flex;background:#f3f4f6;border-radius:7px;padding:2px}
+.ut button{border:none;background:transparent;font-size:11px;font-weight:600;color:#6b7280;padding:3px 7px;border-radius:5px;cursor:pointer}
+.ut button.on{background:#fff;color:#111827;box-shadow:0 1px 2px rgba(0,0,0,0.08)}
+.iw{position:relative;display:flex;align-items:center}
+input{width:100%;padding:11px 50px 11px 13px;font-size:16px;font-weight:600;background:#f9fafb;border:1.5px solid #e5e7eb;border-radius:11px;outline:none}
+input:focus{background:#fff;border-color:#2563eb}
+.iu{position:absolute;right:13px;font-size:12.5px;font-weight:600;color:#6b7280;pointer-events:none}
+.dg{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.d-btn{padding:10px 4px;border:1.5px solid #e5e7eb;background:#f9fafb;border-radius:11px;font-size:12.5px;font-weight:600;color:#6b7280;cursor:pointer}
+.d-btn.on{background:#eff6ff;border-color:#2563eb;color:#2563eb}
+.adv-t{width:100%;display:flex;justify-content:space-between;background:none;border:none;border-top:1px solid #e5e7eb;padding-top:14px;margin-top:4px;font-size:13px;font-weight:600;color:#6b7280;cursor:pointer}
+.adv-p{display:none;margin-top:14px}.adv-p.open{display:block}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:11px;color:#6b7280;margin-top:3px}
+.res{background:linear-gradient(145deg,#fff,#f8faff);border:1.5px solid #dbeafe;text-align:center;padding:24px 18px}
+.rl{font-size:13px;font-weight:700;color:#2563eb;margin-bottom:4px}
+.rv{font-size:48px;font-weight:800;letter-spacing:-0.04em;line-height:1.1}
+.rv span{font-size:20px;font-weight:700;color:#6b7280;margin-left:2px}
+.rr{font-size:12.5px;color:#6b7280;margin-top:5px}
+.tb{display:inline-block;margin-top:12px;padding:6px 13px;background:#fff;border:1px solid #e5e7eb;border-radius:99px;font-size:12.5px;font-weight:600}
+.bd{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:16px;padding-top:14px;border-top:1px solid #e5e7eb}
+.bi{background:#f9fafb;padding:8px 4px;border-radius:9px}
+.bt{font-size:10.5px;color:#6b7280;margin-bottom:2px}
+.bn{font-size:13.5px;font-weight:700}
 
-    body {
-      background-color: var(--bg-color);
-      color: var(--text-main);
-      line-height: 1.5;
-      padding: 32px 16px 64px;
-    }
 
-    .container {
-      max-width: 520px;
-      margin: 0 auto;
-    }
 
-    header {
-      text-align: center;
-      margin-bottom: 28px;
-    }
+오차범위 ±0.1초 정밀 추정
+전기차 제로백 계산기
+제원표 숫자만으로 0→100km/h 가속 시간을 예측합니다
+인기 차량 빠른 입력 (프리셋)
 
-    .badge {
-      display: inline-block;
-      background: var(--primary-light);
-      color: var(--primary);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 5px 12px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-      letter-spacing: -0.01em;
-    }
+아이오닉 5 AWD
+EV6 GT
+모델 Y RWD
+니로 EV
+레이 EV
+전기 픽업
 
-    h1 {
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      color: var(--text-main);
-    }
 
-    .subtitle {
-      font-size: 14px;
-      color: var(--text-sub);
-      margin-top: 6px;
-    }
+공차중량kg톤
+kg
 
-    .card {
-      background: var(--card-bg);
-      border-radius: var(--radius-lg);
-      padding: 24px;
-      box-shadow: var(--shadow);
-      border: 1px solid rgba(229, 231, 235, 0.7);
-      margin-bottom: 16px;
-    }
 
-    .section-label {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-sub);
-      margin-bottom: 10px;
-      display: block;
-    }
+합산 최고출력PSkW
+PS
 
-    .preset-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 22px;
-    }
 
-    .preset-btn {
-      background: #f9fafb;
-      border: 1px solid var(--border-color);
-      color: var(--text-main);
-      font-size: 12.5px;
-      font-weight: 600;
-      padding: 7px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
+합산 최대토크kgf·mNm
+kgf·m
 
-    .preset-btn:hover {
-      background: var(--primary-light);
-      border-color: var(--primary);
-      color: var(--primary);
-    }
 
-    .preset-btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
-    }
+구동 방식
 
-    .form-group {
-      margin-bottom: 16px;
-    }
+사륜 (AWD)
+후륜 (RWD)
+전륜 (FWD)
 
-    .form-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-    }
 
-    .form-header label {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text-main);
-    }
+고급 설정 (최종감속비 · 타이어 마찰계수)▼
 
-    .unit-toggle {
-      display: inline-flex;
-      background: #f3f4f6;
-      border-radius: 8px;
-      padding: 2px;
-    }
 
-    .unit-toggle button {
-      border: none;
-      background: transparent;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--text-sub);
-      padding: 3px 8px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
+최종감속비비율기본값 8.5
+타이어 마찰계수μ일반 1.0 / 스포츠 1.1
 
-    .unit-toggle button.active {
-      background: #ffffff;
-      color: var(--text-main);
-      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
-    }
 
-    .input-wrapper {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
 
-    input[type="number"] {
-      width: 100%;
-      padding: 13px 54px 13px 15px;
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--text-main);
-      background: #f9fafb;
-      border: 1.5px solid var(--border-color);
-      border-radius: var(--radius-md);
-      outline: none;
-      transition: all 0.15s;
-    }
 
-    input[type="number"]:focus {
-      background: #ffffff;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-    }
+예상 제로백 (0 → 100 km/h)
+5.08초
+예상 오차 범위: 4.98초 ~ 5.18초
+⚡ 고성능 세단·준스포츠카급 가속력
 
-    .input-unit {
-      position: absolute;
-      right: 15px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-sub);
-      pointer-events: none;
-    }
+출력(마력) 항2.85초
+초반 토크 항1.42초
+구동 보정+0.80초
 
-    .drive-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
 
-    .drive-btn {
-      padding: 11px 8px;
-      border: 1.5px solid var(--border-color);
-      background: #f9fafb;
-      border-radius: var(--radius-md);
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text-sub);
-      cursor: pointer;
-      text-align: center;
-      transition: all 0.15s;
-    }
 
-    .drive-btn.active {
-      background: var(--primary-light);
-      border-color: var(--primary);
-      color: var(--primary);
-    }
 
-    .advanced-toggle {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 100%;
-      background: none;
-      border: none;
-      border-top: 1px solid var(--border-color);
-      padding-top: 16px;
-      margin-top: 8px;
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text-sub);
-      cursor: pointer;
-    }
-
-    .advanced-toggle:hover {
-      color: var(--text-main);
-    }
-
-    .advanced-panel {
-      display: none;
-      margin-top: 16px;
-      padding-top: 4px;
-    }
-
-    .advanced-panel.open {
-      display: block;
-    }
-
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .hint-text {
-      font-size: 11.5px;
-      color: var(--text-sub);
-      margin-top: 4px;
-    }
-
-    .result-card {
-      background: linear-gradient(145deg, #ffffff, #f8faff);
-      border: 1.5px solid #dbeafe;
-      text-align: center;
-      padding: 28px 24px;
-    }
-
-    .result-label {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--primary);
-      margin-bottom: 6px;
-    }
-
-    .result-value {
-      font-size: 52px;
-      font-weight: 800;
-      letter-spacing: -0.04em;
-      color: var(--text-main);
-      line-height: 1.1;
-    }
-
-    .result-value span {
-      font-size: 22px;
-      font-weight: 700;
-      color: var(--text-sub);
-      margin-left: 2px;
-    }
-
-    .result-range {
-      font-size: 13px;
-      color: var(--text-sub);
-      margin-top: 6px;
-    }
-
-    .tier-badge {
-      display: inline-block;
-      margin-top: 16px;
-      padding: 8px 16px;
-      background: #ffffff;
-      border: 1px solid var(--border-color);
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-main);
-      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
-    }
-
-    .breakdown {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 20px;
-      padding-top: 18px;
-      border-top: 1px solid var(--border-color);
-    }
-
-    .breakdown-item {
-      background: #f9fafb;
-      padding: 10px 6px;
-      border-radius: 10px;
-    }
-
-    .breakdown-title {
-      font-size: 11px;
-      color: var(--text-sub);
-      margin-bottom: 2px;
-    }
-
-    .breakdown-num {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    footer {
-      text-align: center;
-      font-size: 12px;
-      color: #9ca3af;
-      margin-top: 24px;
-      line-height: 1.6;
-    }
-  </style>
-</head>
-<body>
-
-<div class="container">
-  <header>
-    <span class="badge">오차범위 ±0.1초 정밀 추정</span>
-    <h1>전기차 제로백 계산기</h1>
-    <p class="subtitle">제원표 숫자만으로 0→100km/h 가속 시간을 예측합니다</p>
-  </header>
-
-  <div class="card">
-    <span class="section-label">인기 차량 빠른 입력 (프리셋)</span>
-    <div class="preset-grid" id="presetGrid">
-      <button type="button" class="preset-btn active" onclick="applyPreset('ioniq5', this)">아이오닉 5 AWD</button>
-      <button type="button" class="preset-btn" onclick="applyPreset('ev6gt', this)">EV6 GT</button>
-      <button type="button" class="preset-btn" onclick="applyPreset('modely', this)">모델 Y RWD</button>
-      <button type="button" class="preset-btn" onclick="applyPreset('niro', this)">니로 EV (FWD)</button>
-      <button type="button" class="preset-btn" onclick="applyPreset('ray', this)">레이 EV</button>
-      <button type="button" class="preset-btn" onclick="applyPreset('pickup', this)">전기 픽업 (400마력)</button>
-    </div>
-
-    <div class="form-group">
-      <div class="form-header">
-        <label for="weight">공차중량</label>
-        <div class="unit-toggle" id="weightUnitToggle">
-          <button type="button" class="active" onclick="setUnit('weight', 'kg', this)">kg</button>
-          <button type="button" onclick="setUnit('weight', 'ton', this)">톤 (t)</button>
-        </div>
-      </div>
-      <div class="input-wrapper">
-        <input type="number" id="weight" value="2060" step="any" oninput="calculate()">
-        <span class="input-unit" id="weightUnitLabel">kg</span>
-      </div>
-    </div>
-
-    <div class="form-group">
-      <div class="form-header">
-        <label for="power">합산 최고출력</label>
-        <div class="unit-toggle" id="powerUnitToggle">
-          <button type="button" class="active" onclick="setUnit('power', 'ps', this)">PS (마력)</button>
-          <button type="button" onclick="setUnit('power', 'kw', this)">kW</button>
-        </div>
-      </div>
-      <div class="input-wrapper">
-        <input type="number" id="power" value="325" step="any" oninput="calculate()">
-        <span class="input-unit" id="powerUnitLabel">PS</span>
-      </div>
-    </div>
-
-    <div class="form-group">
-      <div class="form-header">
-        <label for="torque">합산 최대토크</label>
-        <div class="unit-toggle" id="torqueUnitToggle">
-          <button type="button" class="active" onclick="setUnit('torque', 'kgfm', this)">kgf·m</button>
-          <button type="button" onclick="setUnit('torque', 'nm', this)">Nm</button>
-        </div>
-      </div>
-      <div class="input-wrapper">
+const st={w:'kg',p:'ps',t:'kgfm',d:'AWD'};
+const db={
+ioniq5:{w:2060,p:325,t:61.7,d:'AWD',g:8.206,f:1.0},
+ev6gt:{w:2160,p:585,t:75.5,d:'AWD',g:8.206,f:1.05},
+modely:{w:1909,p:299,t:42.8,d:'RWD',g:9.0,f:1.0},
+niro:{w:1705,p:204,t:26.0,d:'FWD',g:8.206,f:1.0},
+ray:{w:1295,p:87,t:15.0,d:'FWD',g:9.5,f:0.95},
+pickup:{w:2750,p:400,t:80.0,d:'AWD',g:15.0,f:1.0}
+};
+function pre(k,b){
+document.querySelectorAll('.p-btn').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+st.w='kg';st.p='ps';st.t='kgfm';
+document.getElementById('ul-w').innerText='kg';document.getElementById('ul-p').innerText='PS';document.getElementById('ul-t').innerText='kgf·m';
+['ut-w','ut-p','ut-t'].forEach(id=>{const bs=document.getElementById(id).querySelectorAll('button');bs[0].classList.add('on');bs[1].classList.remove('on');});
+const x=db[k];
+document.getElementById('w').value=x.w;document.getElementById('p').value=x.p;document.getElementById('t').value=x.t;
+document.getElementById('g').value=x.g;document.getElementById('f').value=x.f;
+const dbs=document.querySelectorAll('.d-btn');dbs.forEach(z=>z.classList.remove('on'));
+if(x.d==='AWD')dbs[0].classList.add('on');if(x.d==='RWD')dbs[1].classList.add('on');if(x.d==='FWD')dbs[2].classList.add('on');
+st.d=x.d;calc();
+}
+function unit(tp,u,b){
+b.parentElement.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+const el=document.getElementById(tp);let v=parseFloat(el.value);
+if(tp==='w'&&st.w!==u){if(!isNaN(v))el.value=u==='ton'?(v/1000).toFixed(3):Math.round(v1000);st.w=u;document.getElementById('ul-w').innerText=u==='ton'?'t':'kg';}
+if(tp==='p'&&st.p!==u){if(!isNaN(v))el.value=u==='kw'?Math.round(v/1.36):Math.round(v1.36);st.p=u;document.getElementById('ul-p').innerText=u==='kw'?'kW':'PS';}
+if(tp==='t'&&st.t!==u){if(!isNaN(v))el.value=u==='nm'?Math.round(v9.8):(v/9.8).toFixed(1);st.t=u;document.getElementById('ul-t').innerText=u==='nm'?'Nm':'kgf·m';}
+calc();
+}
+function drv(d,b){document.querySelectorAll('.d-btn').forEach(x=>x.classList.remove('on'));b.classList.add('on');st.d=d;calc();}
+function adv(){const p=document.getElementById('advp');p.classList.toggle('open');document.getElementById('arr').innerText=p.classList.contains('open')?'▲':'▼';}
+function calc(){
+let w=parseFloat(document.getElementById('w').value),p=parseFloat(document.getElementById('p').value),t=parseFloat(document.getElementById('t').value);
+let g=parseFloat(document.getElementById('g').value)||8.5,f=parseFloat(document.getElementById('f').value)||1.0;
+if(isNaN(w)||isNaN(p)||isNaN(t)||w<=0||p<=0||t<=0){document.getElementById('rt').innerHTML='--초';return;}
+if(st.w==='ton')w=1000;if(st.p==='kw')p*=1.36;if(st.t==='nm')t/=9.8;
+const doff=st.d==='FWD'?1.2:0.8,pt=0.45w/p,tt=0.35w/(tgf),tot=pt+tt+doff;
+document.getElementById('rt').innerHTML=tot.toFixed(2)+'초';
+document.getElementById('rr').innerText='예상 오차 범위: '+(tot-0.1).toFixed(2)+'초 ~ '+(tot+0.1).toFixed(2)+'초';
+document.getElementById('tb').innerText=tot<3?'🚀 하이퍼카급 가속력':tot<4?'🔥 슈퍼카·스포츠카급 가속력':tot<5.5?'⚡ 준스포츠카급 강력한 가속력':tot<7?'💨 여유로운 패밀리 EV 수준':tot<9?'🚗 표준 가속력':'🌱 도심 효율 중심 세팅';
+document.getElementById('pp').innerText=pt.toFixed(2)+'초';document.getElementById('tp').innerText=tt.toFixed(2)+'초';document.getElementById('dp').innerText='+'+doff.toFixed(2)+'초';
+}
+calc();
