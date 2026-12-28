@@ -345,8 +345,7 @@ function setRoad(rd,b){curRd=rd;document.querySelectorAll('.rd-btn').forEach(x=>
 function simpRat(a,b){const tot=a+b,fa=a/tot;for(let d=2;d<=10;d++){const n=Math.round(fa*d);if(n>0&&n<d&&Math.abs(fa-n/d)<=0.005)return[n,d-n]}const gcd=(x,y)=>y?gcd(y,x%y):x,g=gcd(Math.round(a),Math.round(b));return[Math.round(a)/g,Math.round(b)/g]}
 function offOpt(){const c=document.getElementById('opt-on');if(c&&c.checked)c.checked=false}
 function togOpt(){if(document.getElementById('opt-on').checked){syncAutoSpec();if(st.rm)rev();else calc()}}
-function syncAutoSpec(){
-const optOn=document.getElementById('opt-on').checked,panelOpen=document.getElementById('advp').classList.contains('open');
+function syncAutoSpec(){const optOn=document.getElementById('opt-on').checked,panelOpen=document.getElementById('advp').classList.contains('open');
 if(panelOpen&&!optOn)return;if(st.selMy>=0||st.car)return;
 let bw=getKg(),p=getPs(),t=getKgm();if(isNaN(bw)||bw<=0||isNaN(p)||p<=0||isNaN(t)||t<=0)return;
 const pt=p/(bw/1000),rpm=716.2*(p/t),gBase=Math.min(11.8,Math.max(7.6,+(rpm/520).toFixed(2))),setW=(f,b)=>{const[sf,sb]=simpRat(f,b);document.getElementById('wb-f').value=sf;document.getElementById('wb-b').value=sb};
