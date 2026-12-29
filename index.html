@@ -150,8 +150,6 @@ body.pro-mode .wrap>.card:last-of-type{color:#94a3b8!important}
 body.pro-mode .wrap>.card:last-of-type b{color:#f1f5f9!important}
 .pro-only{display:none}
 body.pro-mode .pro-only{display:block}
-#cat-spd.on,#cat-drg.on{background:#1d4ed8;color:#fff;box-shadow:0 1px 3px rgba(29,78,216,.25)}
-body.pro-mode #cat-spd.on,body.pro-mode #cat-drg.on{background:#38bdf8;color:#0b0f19}
 .bd2 .bi{background:#eff6ff;border:1.5px solid #93c5fd;transition:all .15s}
 .bd2 .bt{color:#1d4ed8;font-weight:700}
 body.pro-mode .bd2 .bi{background:#0f172a;border-color:#334155}
@@ -272,7 +270,7 @@ body.pro-mode .bd2 .bt{color:#38bdf8}
 </div>
 
 <div class="card res">
-<div class="uset" style="margin-bottom:6px;background:#eff6ff;grid-template-columns:1fr 1fr"><button type="button" class="us-btn on" id="cat-spd" onclick="setCat('spd',this)"><span class="u-ko">⚡ 속도 가속</span><span class="u-en">⚡ Speed Accel</span></button><button type="button" class="us-btn" id="cat-drg" onclick="setCat('drg',this)"><span class="u-ko">🏁 드래그 (거리)</span><span class="u-en">🏁 Drag (Distance)</span></button></div>
+<div class="uset" style="margin-bottom:6px;grid-template-columns:1fr 1fr"><button type="button" class="us-btn on" id="cat-spd" onclick="setCat('spd',this)"><span class="u-ko">⚡ 속도 가속</span><span class="u-en">⚡ Speed Accel</span></button><button type="button" class="us-btn" id="cat-drg" onclick="setCat('drg',this)"><span class="u-ko">🏁 드래그 (거리)</span><span class="u-en">🏁 Drag (Distance)</span></button></div>
 <div class="rm-grid" id="sub-spd" style="margin-top:0;margin-bottom:10px"><button type="button" class="rm-btn on" id="md-100" onclick="setMd('100',this)">0-100</button><button type="button" class="rm-btn" id="md-200" onclick="setMd('200',this)">0-200</button><button type="button" class="rm-btn" id="md-12" onclick="setMd('12',this)">100-200</button><button type="button" class="rm-btn" id="md-cus" onclick="setMd('cus',this)"><span class="u-ko">직접 설정</span><span class="u-en">Custom</span></button></div>
 <div class="pro-tag" id="cus-box" style="display:none;margin-bottom:10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:7px 10px;align-items:center;justify-content:center;gap:6px;font-size:12.5px;font-weight:700;color:#1e40af"><input type="number" id="v-s" value="80" min="0" max="400" step="5" oninput="if(st.rm)rev();else calc()" style="width:68px;padding:4px 6px;font-size:14px;text-align:center"><span>→</span><input type="number" id="v-e" value="120" min="10" max="500" step="5" oninput="if(st.rm)rev();else calc()" style="width:68px;padding:4px 6px;font-size:14px;text-align:center"><span>km/h</span></div>
 <div class="rm-grid" id="sub-drg" style="display:none;margin-top:0;margin-bottom:10px"><button type="button" class="rm-btn" id="md-em" onclick="setMd('em',this)"><span class="u-ko">1/8마일</span><span class="u-en">1/8 Mi</span></button><button type="button" class="rm-btn" id="md-qm" onclick="setMd('qm',this)"><span class="u-ko">1/4마일</span><span class="u-en">1/4 Mi</span></button><button type="button" class="rm-btn" id="md-1k" onclick="setMd('1k',this)">1km</button><button type="button" class="rm-btn" id="md-dcus" onclick="setMd('dcus',this)"><span class="u-ko">직접 설정</span><span class="u-en">Custom</span></button></div>
