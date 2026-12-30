@@ -260,7 +260,6 @@ body.pro-mode #spd-u{background:#0f172a;color:#38bdf8;border-color:#334155;borde
 <div class="grp"><div class="fh"><label><span class="u-ko">마력:토크비</span><span class="u-en">Power:Torque Ratio</span></label></div><div class="iw"><input type="number" id="r" value="6" step="0.1" oninput="rev()" style="padding-right:36px"><span class="iu" translate="no">:1</span></div></div>
 <div class="grp"><div class="fh"><label><span class="u-ko">휠+타이어(1짝)</span><span class="u-en">Wheel+Tire (Each)</span></label></div><div class="iw"><input type="number" id="ww" value="24" min="0" step="0.5" oninput="if(st.rm)rev();else calc()" style="padding-right:38px"><span class="iu" translate="no">kg</span></div></div>
 <div class="grp"><div class="fh"><label><span class="u-ko">휠+타이어 관성계수</span><span class="u-en">Wheel Inertia Factor</span></label></div><div class="iw"><input type="number" id="wk" value="0.55" min="0.1" max="1.5" step="0.05" oninput="if(st.rm)rev();else calc()" style="padding-right:38px"><span class="iu" translate="no">-</span></div></div>
-</div>
 <div class="grp"><div class="fh"><label><span class="u-ko">모터 합산 무게</span><span class="u-en">Total Motor Weight</span></label></div><div class="iw"><input type="number" id="wm" value="80" min="0" step="1" oninput="if(st.rm)rev();else calc()" style="padding-right:38px"><span class="iu" translate="no">kg</span></div></div>
 <div class="grp"><div class="fh"><label><span class="u-ko">로터 지름</span><span class="u-en">Rotor Diameter</span></label></div><div class="iw"><input type="number" id="rd" value="215" min="1" max="10000" step="1" oninput="if(st.rm)rev();else calc()" style="padding-right:42px"><span class="iu" translate="no">mm</span></div></div>
 <div class="grp"><div class="fh"><label><span class="u-ko">로터 무게비율</span><span class="u-en">Rotor Mass Ratio</span></label></div><div class="iw"><input type="number" id="rr" value="35" min="5" max="90" step="1" oninput="if(st.rm)rev();else calc()" style="padding-right:38px"><span class="iu" translate="no">%</span></div></div>
@@ -272,9 +271,7 @@ body.pro-mode #spd-u{background:#0f172a;color:#38bdf8;border-color:#334155;borde
 </div>
 <div class="rpm-note" id="rpm-info" translate="no"></div>
 </div>
-</div>
 <button type="button" class="d-btn" onclick="resetAll()" style="width:100%;margin-top:10px;padding:9px;font-size:12px;color:#475569"><span class="u-ko">🔄 입력값 기본으로 초기화</span><span class="u-en">🔄 Reset Inputs to Default</span></button>
-</div>
 </div>
 
 <div class="card res">
